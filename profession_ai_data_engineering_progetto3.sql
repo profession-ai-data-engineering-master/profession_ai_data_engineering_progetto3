@@ -62,10 +62,10 @@ sum(case when tc.desc_tipo_conto = 'Conto Business' and tt.segno = '+' then t.im
 sum(case when tc.desc_tipo_conto = 'Conto Privati' and tt.segno = '+' then t.importo else 0 end) as importo_transato_in_entrata_conto_privati,
 sum(case when tc.desc_tipo_conto = 'Conto Famiglie' and tt.segno = '+' then t.importo else 0 end) as importo_transato_in_entrata_conto_famiglie
 from cliente c
-join conto c2  on c.id_cliente =c2.id_cliente
-join tipo_conto tc on c2.id_tipo_conto = tc.id_tipo_conto
-join transazioni t on c2.id_conto = t.id_conto 
-join tipo_transazione tt on t.id_tipo_trans = tt.id_tipo_transazione 
+left join conto c2  on c.id_cliente =c2.id_cliente
+left join tipo_conto tc on c2.id_tipo_conto = tc.id_tipo_conto
+left join transazioni t on c2.id_conto = t.id_conto 
+left join tipo_transazione tt on t.id_tipo_trans = tt.id_tipo_transazione 
 GROUP by id_cliente;
 
 /*TUNING:
