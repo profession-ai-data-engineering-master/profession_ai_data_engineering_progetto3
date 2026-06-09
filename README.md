@@ -1,70 +1,75 @@
-# profession_ai_data_engineering_progetto3# Analisi dei clienti di una banca
+# Analisi dei clienti di una banca — feature engineering in SQL
 
-## Descrizione del Progetto
-L’azienda **Banking Intelligence** vuole sviluppare un modello di *machine learning* supervisionato per prevedere i comportamenti futuri dei propri clienti, basandosi sui dati transazionali e sulle caratteristiche del possesso di prodotti.  
-Lo scopo del progetto è creare una **tabella denormalizzata** con una serie di indicatori (*feature*) derivati dalle tabelle disponibili nel database, che rappresentano i comportamenti e le attività finanziarie dei clienti.
+[![CI](https://github.com/profession-ai-data-engineering-master/profession_ai_data_engineering_progetto3/actions/workflows/ci.yml/badge.svg)](https://github.com/profession-ai-data-engineering-master/profession_ai_data_engineering_progetto3/actions/workflows/ci.yml)
 
-## Obiettivo
-Creare una tabella di feature per il training di modelli di *machine learning*, arricchendo i dati dei clienti con vari indicatori calcolati a partire dalle loro transazioni e dai conti posseduti.  
-La tabella finale sarà riferita all’**ID cliente** e conterrà informazioni sia di tipo quantitativo sia qualitativo.
+Costruzione di una **tabella denormalizzata di feature comportamentali** per il
+training di modelli di *machine learning* supervisionato, a partire da un database
+bancario (MySQL 8). Il progetto include un **ambiente Docker riproducibile in un
+comando**, **asserzioni di validazione**, **lint SQL** e una **CI** che li esegue tutti.
 
-## Valore Aggiunto
-La tabella denormalizzata permetterà di estrarre **feature comportamentali avanzate** per l’addestramento di modelli di *machine learning* supervisionato, fornendo numerosi vantaggi per l’azienda:
+## Il problema
 
-- **Predizione del comportamento dei clienti:** analizzando le transazioni e il possesso di prodotti, si possono identificare pattern utili per prevedere azioni future (acquisto di nuovi prodotti o chiusura di conti).  
-- **Riduzione del tasso di abbandono:** gli indicatori comportamentali consentono di individuare i clienti a rischio di abbandono, permettendo interventi tempestivi del team marketing.  
-- **Miglioramento della gestione del rischio:** la segmentazione basata sui comportamenti finanziari individua i clienti ad alto rischio e ottimizza le strategie di credito e rischio.  
-- **Personalizzazione delle offerte:** le feature estratte consentono di personalizzare prodotti e servizi in base alle abitudini e preferenze dei singoli clienti, aumentando la *customer satisfaction*.  
-- **Prevenzione delle frodi:** l’analisi di transazioni per tipologia e importi aiuta a rilevare anomalie indicative di frode, migliorando le strategie di sicurezza e prevenzione.
+L'azienda **Banking Intelligence** vuole prevedere i comportamenti futuri dei propri
+clienti (acquisto di nuovi prodotti, abbandono, rischio, frodi) a partire dai dati
+transazionali e dal possesso di prodotti. Per alimentare i modelli serve una tabella
+**una-riga-per-cliente** che riassuma, in feature numeriche, l'attività finanziaria di
+ciascun cliente.
 
-Questi benefici portano a un miglioramento complessivo delle operazioni, maggiore efficienza nella gestione dei clienti e crescita sostenibile del business.
+Il valore di questa tabella: predizione del churn, gestione del rischio,
+personalizzazione delle offerte e rilevazione di anomalie/frodi — tutto a partire da un
+unico dataset pronto per il training.
 
-## Struttura del Database
-Il database (che puoi *scaricare da qui*) è costituito dalle seguenti tabelle:
+## I dati
 
-1. **`Cliente`**: informazioni personali sui clienti (es. età).  
-2. **`Conto`**: informazioni sui conti posseduti dai clienti.  
-3. **`Tipo_conto`**: descrizione delle diverse tipologie di conti disponibili.  
-4. **`Tipo_transazione`**: tipi di transazione possibili sui conti.  
-5. **`Transazioni`**: dettagli delle transazioni effettuate dai clienti sui vari conti.  
+Il database `banca` è composto da **5 tabelle** (dump scaricabile da
+[Google Drive](https://drive.google.com/file/d/1l54AQ2xGgP-1X6AU8nF53IOCt83I_h88/view)):
 
-## Indicatori Comportamentali da Calcolare
-Gli indicatori saranno calcolati per ogni singolo cliente (riferiti a `id_cliente`) e includono:
+| Tabella | Contenuto |
+|---|---|
+| `cliente` | anagrafica (nome, cognome, data di nascita) |
+| `conto` | conti posseduti dai clienti |
+| `tipo_conto` | tipologie di conto: *Base, Business, Privati, Famiglie* |
+| `tipo_transazione` | tipi di transazione, con `segno` `+` (entrata) o `-` (uscita) |
+| `transazioni` | movimenti (data, importo) sui conti |
 
-### Indicatori di base
-1. **Età** del cliente (da tabella `Cliente`).
+Schema e relazioni completi nel [**diagramma ER**](docs/er-diagram.md).
 
-### Indicatori sulle transazioni
-2. Numero di **transazioni in uscita** su tutti i conti.  
-3. Numero di **transazioni in entrata** su tutti i conti.  
-4. **Importo totale** transato in uscita su tutti i conti.  
-5. **Importo totale** transato in entrata su tutti i conti.  
+## La soluzione
 
-### Indicatori sui conti
-6. **Numero totale di conti posseduti**.  
-7. **Numero di conti posseduti per tipologia** (un indicatore per ogni tipo di conto).  
+La vista [`DATI_DENORMALIZZATI_BANCA`](profession_ai_data_engineering_progetto3.sql)
+produce **una riga per cliente** con **27 colonne** (`id_cliente` + 26 feature),
+ottenute con `LEFT JOIN` `cliente → conto → transazioni` e aggregazioni condizionali
+(`CASE`) su segno della transazione e tipologia di conto:
 
-### Indicatori sulle transazioni per tipologia di conto
-8. Numero di transazioni **in uscita per tipologia di conto** (un indicatore per tipo di conto).  
-9. Numero di transazioni **in entrata per tipologia di conto** (un indicatore per tipo di conto).  
-10. **Importo transato in uscita per tipologia di conto** (un indicatore per tipo di conto).  
-11. **Importo transato in entrata per tipologia di conto** (un indicatore per tipo di conto).  
+- **anagrafica**: età del cliente;
+- **transazioni** (totali su tutti i conti): numero e importo, in entrata e in uscita;
+- **conti posseduti**: totale e per ciascuna delle 4 tipologie;
+- **transazioni per tipologia di conto**: numero e importo, in entrata e in uscita,
+  per ciascuna tipologia.
 
-## Piano per la Creazione della Tabella Denormalizzata
+Descrizione, tipo e regola di calcolo di ogni feature nel
+[**data dictionary**](docs/data-dictionary.md).
 
-1. **Join delle Tabelle**  
-   Eseguire una serie di *join* tra le tabelle disponibili nel database per costruire la tabella finale.
+## Ottimizzazione
 
-2. **Calcolo degli Indicatori**  
-   Utilizzare operazioni di aggregazione (`SUM`, `COUNT`, …) per ottenere i totali necessari e popolare gli indicatori descritti sopra.
+La query di partenza impiegava **~1,55 s**; dopo un intervento mirato sullo schema scende
+a **~120 ms** (misurazione con `NOW(3)`/`TIMEDIFF`). Gli interventi:
 
-## Come eseguire
+- **chiavi primarie** su tutte le tabelle e **chiavi esterne** per l'integrità referenziale;
+- **indice covering** su `transazioni (id_conto, id_tipo_trans, importo)` — copre i `JOIN`
+  e l'aggregazione degli importi senza accessi alla tabella;
+- **indice composito** su `conto (id_cliente, id_tipo_conto)`.
+
+Lo script applica gli indici, misura, e poi **ripristina lo schema originale**: la sezione
+di tuning è dimostrativa e documentata, non altera lo stato finale del database.
+
+## Come riprodurre
 
 Prerequisito: **Docker** (con Docker Compose).
 
-L'ambiente è riproducibile in **un solo comando**. Lo script avvia MySQL (il dump
-del database viene scaricato automaticamente durante il build), ne attende lo stato
-*healthy* e carica la vista `DATI_DENORMALIZZATI_BANCA`:
+L'ambiente è riproducibile in **un solo comando**. Lo script avvia MySQL (il dump del
+database viene scaricato automaticamente durante il build), ne attende lo stato *healthy*
+e carica la vista `DATI_DENORMALIZZATI_BANCA`:
 
 ```bash
 # Linux / macOS
@@ -90,6 +95,28 @@ Connessione: `localhost:3306`, utente `root`, password `rootpwd`, schema `banca`
 > (`--skip-log-bin`, `--innodb-flush-log-at-trx-commit=0`) per inizializzarsi in
 > pochi secondi — scelta adeguata a un database usa-e-getta per analisi/CI.
 
+## Qualità
+
+- **Asserzioni di validazione** ([`tests/assertions.sql`](tests/assertions.sql)): sanity
+  check sulla vista (una riga per cliente, coerenza tra totali e somme per tipologia,
+  range di `eta`, assenza di `NULL` inattesi). Falliscono in modo rilevabile (`SIGNAL`).
+- **Lint SQL** con [SQLFluff](.sqlfluff) (dialect MySQL).
+- **CI** ([GitHub Actions](.github/workflows/ci.yml)): a ogni push/PR avvia il DB, crea la
+  vista, esegue asserzioni e lint.
+
 ## Documentazione
+
 - [Diagramma ER](docs/er-diagram.md) — schema delle 5 tabelle sorgente e relazioni.
-- [Data dictionary](docs/data-dictionary.md) — le 27 feature della vista `DATI_DENORMALIZZATI_BANCA`: descrizione, tipo e regola di calcolo.
+- [Data dictionary](docs/data-dictionary.md) — le 27 colonne della vista: descrizione, tipo
+  e regola di calcolo.
+
+## Struttura del repository
+
+```
+profession_ai_data_engineering_progetto3.sql   vista + sezione di tuning
+tests/assertions.sql                            asserzioni di validazione
+docs/                                           diagramma ER e data dictionary
+Dockerfile · docker-compose.yml · run.sh/.ps1   ambiente MySQL riproducibile
+.sqlfluff · .sqlfluffignore                     configurazione lint SQL
+.github/workflows/ci.yml                        pipeline CI
+```
