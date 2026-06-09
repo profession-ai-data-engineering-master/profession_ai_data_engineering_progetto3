@@ -1,0 +1,18 @@
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.idea/
+.vscode/
+*.swp
+*~
+
+# Log e file temporanei
+*.log
+*.tmp
+
+# Dump del database: viene scaricato in fase di build, non va versionato
+*.sql.gz
+db_bancario.sql
