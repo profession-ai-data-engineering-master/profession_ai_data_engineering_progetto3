@@ -57,3 +57,7 @@ Gli indicatori saranno calcolati per ogni singolo cliente (riferiti a `id_client
 
 2. **Calcolo degli Indicatori**  
    Utilizzare operazioni di aggregazione (`SUM`, `COUNT`, …) per ottenere i totali necessari e popolare gli indicatori descritti sopra.
+
+## Documentazione
+- [Diagramma ER](docs/er-diagram.md) — schema delle 5 tabelle sorgente e relazioni.
+- [Data dictionary](docs/data-dictionary.md) — le 27 feature della vista `DATI_DENORMALIZZATI_BANCA`: descrizione, tipo e regola di calcolo.
