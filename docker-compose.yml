@@ -1,0 +1,23 @@
+services:
+  db:
+    build: .
+    image: mysql-banca:latest
+    container_name: banca_db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpwd
+    # Il dump carica ~15k INSERT singoli: per un DB usa-e-getta disattiviamo
+    # binlog e durabilità per accelerare drasticamente l'inizializzazione.
+    command: >-
+      --skip-log-bin
+      --innodb-flush-log-at-trx-commit=0
+      --innodb-doublewrite=0
+    ports:
+      - "3306:3306"
+    healthcheck:
+      # Il server risponde su TCP solo dopo aver completato l'init del dump
+      # (durante l'init il networking è disabilitato): healthy => DB pronto.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-prootpwd"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
