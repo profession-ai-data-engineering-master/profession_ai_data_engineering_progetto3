@@ -38,7 +38,7 @@ SELECT
 UNION ALL
 SELECT
     4 AS passo,
-    'Come e composto il portafoglio conti?' AS tema,
+    'Che conti compongono il portafoglio?' AS tema,
     'La distribuzione dei conti per tipologia (Base, Business, Privati, Famiglie) orienta prodotti e azioni di marketing.' AS racconto,
     'tour_4_distribuzione_conti' AS apri_la_vista
 UNION ALL

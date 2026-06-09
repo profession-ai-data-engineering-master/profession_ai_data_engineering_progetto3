@@ -1,7 +1,7 @@
 # Data dictionary — vista `DATI_DENORMALIZZATI_BANCA`
 
-La vista produce **una riga per cliente** (`id_cliente`) con 27 feature comportamentali,
-pensata come tabella di input per modelli di *machine learning* supervisionato.
+La vista produce **una riga per cliente** con **27 colonne** (`id_cliente` + 26 feature
+comportamentali), pensata come tabella di input per modelli di *machine learning* supervisionato.
 Definizione completa nello script
 [`../sql/01_create_view.sql`](../sql/01_create_view.sql);
 schema sorgente nel [diagramma ER](./er-diagram.md).
@@ -9,6 +9,10 @@ schema sorgente nel [diagramma ER](./er-diagram.md).
 Convenzioni usate nel calcolo:
 - `segno = '-'` → transazione **in uscita**; `segno = '+'` → **in entrata**
   (da `tipo_transazione`).
+- Gli **importi in uscita sono negativi**: nel dump l'importo è già memorizzato col segno
+  della transazione, quindi le feature `importo_*_in_uscita_*` assumono valori `≤ 0`. Di
+  conseguenza il *saldo netto* di un cliente si ottiene **sommando** entrate e uscite
+  (`importo_totale_transato_in_entrata + importo_totale_transato_in_uscita`).
 - Le tipologie di conto (`tipo_conto.desc_tipo_conto`) sono quattro:
   *Conto Base*, *Conto Business*, *Conto Privati*, *Conto Famiglie*.
 - I `JOIN` cliente→conto→transazioni sono `LEFT JOIN`: un cliente senza conti o
@@ -19,7 +23,7 @@ Convenzioni usate nel calcolo:
 | Feature | Tipo | Descrizione | Regola di calcolo |
 |---|---|---|---|
 | `id_cliente` | INT | Identificativo del cliente (chiave della tabella). | `c.id_cliente` (`GROUP BY`) |
-| `eta` | INT | Età del cliente in anni compiuti. | `MAX(TIMESTAMPDIFF(YEAR, c.data_nascita, CURRENT_DATE))` |
+| `eta` | INT | Età del cliente in anni compiuti. | `TIMESTAMPDIFF(YEAR, c.data_nascita, CURRENT_DATE)` (con `data_nascita` nel `GROUP BY`) |
 
 ## Transazioni — totali su tutti i conti
 
@@ -76,7 +80,7 @@ Convenzioni usate nel calcolo:
 | `conto` | `id_conto` (INT), `id_cliente` (INT), `id_tipo_conto` (INT) | Conti posseduti; `id_cliente`→`cliente`, `id_tipo_conto`→`tipo_conto`. |
 | `tipo_conto` | `id_tipo_conto` (INT), `desc_tipo_conto` (TEXT) | 4 tipologie: Base, Business, Privati, Famiglie. |
 | `tipo_transazione` | `id_tipo_transazione` (INT), `desc_tipo_trans` (TEXT), `segno` (TEXT) | `segno` ∈ {`+`, `-`}. |
-| `transazioni` | `data` (DATE), `id_tipo_trans` (INT), `importo` (REAL), `id_conto` (INT) | Movimenti; `id_conto`→`conto`, `id_tipo_trans`→`tipo_transazione`. |
+| `transazioni` | `data` (DATE), `id_tipo_trans` (INT), `importo` (DOUBLE), `id_conto` (INT) | Movimenti; `id_conto`→`conto`, `id_tipo_trans`→`tipo_transazione`. |
 
 > I tipi riportati riflettono il dump originale (`cliente`/`conto`/… senza vincoli).
 > Dettagli su chiavi e relazioni nel [diagramma ER](./er-diagram.md).

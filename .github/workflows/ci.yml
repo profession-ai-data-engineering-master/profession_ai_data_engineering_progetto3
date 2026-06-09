@@ -38,6 +38,11 @@ jobs:
           docker compose exec -T db mysql -uroot -prootpwd \
             < sql/01_create_view.sql > /dev/null
 
+      - name: Crea le viste del tour guidato
+        run: |
+          docker compose exec -T db mysql -uroot -prootpwd \
+            < sql/03_recruiter_tour.sql > /dev/null
+
       - name: Esegui le asserzioni di validazione
         run: |
           docker compose exec -T db mysql -uroot -prootpwd banca \
