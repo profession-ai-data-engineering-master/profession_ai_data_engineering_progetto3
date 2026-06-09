@@ -3,7 +3,7 @@
 La vista produce **una riga per cliente** (`id_cliente`) con 27 feature comportamentali,
 pensata come tabella di input per modelli di *machine learning* supervisionato.
 Definizione completa nello script
-[`../profession_ai_data_engineering_progetto3.sql`](../profession_ai_data_engineering_progetto3.sql);
+[`../sql/01_create_view.sql`](../sql/01_create_view.sql);
 schema sorgente nel [diagramma ER](./er-diagram.md).
 
 Convenzioni usate nel calcolo:

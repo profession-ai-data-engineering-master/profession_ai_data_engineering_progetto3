@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-SQL_FILE="profession_ai_data_engineering_progetto3.sql"
+SQL_FILE="sql/01_create_view.sql"
 
 echo "==> Avvio del database (build + up)..."
 docker compose up -d --build
@@ -30,4 +30,6 @@ echo "SELECT COUNT(*) AS clienti FROM DATI_DENORMALIZZATI_BANCA;" \
 
 echo
 echo "DB pronto su localhost:3306  (user: root  pwd: rootpwd  schema: banca)."
+echo "Interfaccia web (Adminer): http://localhost:8080  (Server: db  ·  Database: banca)."
+echo "Demo di tuning (opzionale): docker compose exec -T db mysql -uroot -prootpwd banca < sql/02_tuning_demo.sql"
 echo "Per fermarlo e ripulire:  docker compose down -v"

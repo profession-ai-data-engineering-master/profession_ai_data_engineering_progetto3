@@ -2,7 +2,7 @@
 $ErrorActionPreference = "Stop"
 Set-Location -Path $PSScriptRoot
 
-$SqlFile = "profession_ai_data_engineering_progetto3.sql"
+$SqlFile = "sql/01_create_view.sql"
 
 Write-Host "==> Avvio del database (build + up)..."
 docker compose up -d --build
@@ -29,4 +29,6 @@ Write-Host "==> Verifica:"
 
 Write-Host ""
 Write-Host "DB pronto su localhost:3306  (user: root  pwd: rootpwd  schema: banca)."
+Write-Host "Interfaccia web (Adminer): http://localhost:8080  (Server: db  ·  Database: banca)."
+Write-Host "Demo di tuning (opzionale): docker compose exec -T db mysql -uroot -prootpwd banca < sql/02_tuning_demo.sql"
 Write-Host "Per fermarlo e ripulire:  docker compose down -v"

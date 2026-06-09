@@ -36,7 +36,7 @@ Schema e relazioni completi nel [**diagramma ER**](docs/er-diagram.md).
 
 ## La soluzione
 
-La vista [`DATI_DENORMALIZZATI_BANCA`](profession_ai_data_engineering_progetto3.sql)
+La vista [`DATI_DENORMALIZZATI_BANCA`](sql/01_create_view.sql)
 produce **una riga per cliente** con **27 colonne** (`id_cliente` + 26 feature),
 ottenute con `LEFT JOIN` `cliente → conto → transazioni` e aggregazioni condizionali
 (`CASE`) su segno della transazione e tipologia di conto:
@@ -60,8 +60,10 @@ a **~120 ms** (misurazione con `NOW(3)`/`TIMEDIFF`). Gli interventi:
   e l'aggregazione degli importi senza accessi alla tabella;
 - **indice composito** su `conto (id_cliente, id_tipo_conto)`.
 
-Lo script applica gli indici, misura, e poi **ripristina lo schema originale**: la sezione
-di tuning è dimostrativa e documentata, non altera lo stato finale del database.
+La dimostrazione vive in uno script separato e **opzionale**,
+[`sql/02_tuning_demo.sql`](sql/02_tuning_demo.sql): misura il tempo prima e dopo,
+applica gli indici e poi **ripristina lo schema originale** — non altera lo stato finale
+del database e non è necessaria per usare la vista.
 
 ## Come riprodurre
 
@@ -84,12 +86,37 @@ e carica la vista `DATI_DENORMALIZZATI_BANCA`:
 In alternativa, manualmente:
 
 ```bash
-docker compose up -d --build        # avvia il DB (MySQL 8.0 su localhost:3306)
-docker compose exec -T db mysql -uroot -prootpwd < profession_ai_data_engineering_progetto3.sql
+docker compose up -d --build        # avvia DB (localhost:3306) + Adminer (localhost:8080)
+docker compose exec -T db mysql -uroot -prootpwd < sql/01_create_view.sql
 docker compose down -v              # ferma e ripulisce
 ```
 
 Connessione: `localhost:3306`, utente `root`, password `rootpwd`, schema `banca`.
+
+### Fare query senza installare nulla — Adminer
+
+Lo stack include **[Adminer](https://www.adminer.org/)**, un'interfaccia web per esplorare
+le tabelle e scrivere query con punta-e-clicca. Dopo l'avvio apri
+**[http://localhost:8080](http://localhost:8080)** e accedi con:
+
+| Campo | Valore |
+|---|---|
+| Sistema | MySQL |
+| Server | `db` (precompilato) |
+| Utente | `root` |
+| Password | `rootpwd` |
+| Database | `banca` |
+
+Da lì puoi interrogare la vista `DATI_DENORMALIZZATI_BANCA` o le tabelle sorgente, ordinare,
+filtrare ed esportare i risultati senza alcun client MySQL locale.
+
+### Demo di tuning (opzionale)
+
+Per riprodurre le misure di performance prima/dopo l'ottimizzazione dello schema:
+
+```bash
+docker compose exec -T db mysql -uroot -prootpwd banca < sql/02_tuning_demo.sql
+```
 
 > Il dump contiene ~15.000 record: il container disabilita binlog e durabilità
 > (`--skip-log-bin`, `--innodb-flush-log-at-trx-commit=0`) per inizializzarsi in
@@ -113,10 +140,11 @@ Connessione: `localhost:3306`, utente `root`, password `rootpwd`, schema `banca`
 ## Struttura del repository
 
 ```
-profession_ai_data_engineering_progetto3.sql   vista + sezione di tuning
+sql/01_create_view.sql                          la vista (il deliverable)
+sql/02_tuning_demo.sql                           demo di tuning, opzionale
 tests/assertions.sql                            asserzioni di validazione
 docs/                                           diagramma ER e data dictionary
-Dockerfile · docker-compose.yml · run.sh/.ps1   ambiente MySQL riproducibile
+Dockerfile · docker-compose.yml · run.sh/.ps1   ambiente MySQL + Adminer riproducibile
 .sqlfluff · .sqlfluffignore                     configurazione lint SQL
 .github/workflows/ci.yml                        pipeline CI
 ```

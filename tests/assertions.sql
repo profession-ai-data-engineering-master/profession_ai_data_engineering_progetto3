@@ -5,7 +5,7 @@
 -- sia in locale sia in CI.
 --
 -- Prerequisito: la vista DATI_DENORMALIZZATI_BANCA deve esistere
--- (creata da profession_ai_data_engineering_progetto3.sql).
+-- (creata da sql/01_create_view.sql).
 --
 -- Esecuzione:
 --   docker compose exec -T db mysql -uroot -prootpwd banca < tests/assertions.sql
