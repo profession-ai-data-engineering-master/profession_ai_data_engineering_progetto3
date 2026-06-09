@@ -91,24 +91,28 @@ docker compose exec -T db mysql -uroot -prootpwd < sql/01_create_view.sql
 docker compose down -v              # ferma e ripulisce
 ```
 
-Connessione: `localhost:3306`, utente `root`, password `rootpwd`, schema `banca`.
+Connessione: `localhost:3306`, schema `banca`. Due utenti: `root`/`rootpwd` (amministrativo,
+usato per il setup) e `analyst`/`analyst` (**sola lettura**, pensato per esplorare i dati —
+vedi sotto).
 
 ### Fare query senza installare nulla — Adminer
 
 Lo stack include **[Adminer](https://www.adminer.org/)**, un'interfaccia web per esplorare
 le tabelle e scrivere query con punta-e-clicca. Dopo l'avvio apri
-**[http://localhost:8080](http://localhost:8080)** e accedi con:
+**[http://localhost:8080](http://localhost:8080)** e accedi con l'utente di **sola lettura**
+`analyst` (così esplori i dati senza usare l'utenza amministrativa `root`):
 
 | Campo | Valore |
 |---|---|
 | Sistema | MySQL |
 | Server | `db` (precompilato) |
-| Utente | `root` |
-| Password | `rootpwd` |
+| Utente | `analyst` |
+| Password | `analyst` |
 | Database | `banca` |
 
 Da lì puoi interrogare la vista `DATI_DENORMALIZZATI_BANCA` o le tabelle sorgente, ordinare,
-filtrare ed esportare i risultati senza alcun client MySQL locale.
+filtrare ed esportare i risultati senza alcun client MySQL locale. L'utente `analyst` ha il
+solo privilegio `SELECT` sullo schema `banca`: può leggere tutto, ma non modificare nulla.
 
 ### Demo di tuning (opzionale)
 
@@ -142,6 +146,7 @@ docker compose exec -T db mysql -uroot -prootpwd banca < sql/02_tuning_demo.sql
 ```
 sql/01_create_view.sql                          la vista (il deliverable)
 sql/02_tuning_demo.sql                           demo di tuning, opzionale
+docker/10_readonly_user.sql                      crea l'utente di sola lettura `analyst`
 tests/assertions.sql                            asserzioni di validazione
 docs/                                           diagramma ER e data dictionary
 Dockerfile · docker-compose.yml · run.sh/.ps1   ambiente MySQL + Adminer riproducibile

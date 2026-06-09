@@ -28,7 +28,9 @@ Write-Host "==> Verifica:"
     docker compose exec -T db mysql -uroot -prootpwd banca
 
 Write-Host ""
-Write-Host "DB pronto su localhost:3306  (user: root  pwd: rootpwd  schema: banca)."
-Write-Host "Interfaccia web (Adminer): http://localhost:8080  (Server: db  ·  Database: banca)."
+Write-Host "Database pronto su localhost:3306 (schema: banca)."
+Write-Host "  Esplora i dati (Adminer):  http://localhost:8080"
+Write-Host "    Server: db | Utente: analyst | Password: analyst | Database: banca   (sola lettura)"
+Write-Host "  Accesso amministrativo:    Utente: root | Password: rootpwd   (usato per il setup)"
 Write-Host "Demo di tuning (opzionale): docker compose exec -T db mysql -uroot -prootpwd banca < sql/02_tuning_demo.sql"
 Write-Host "Per fermarlo e ripulire:  docker compose down -v"

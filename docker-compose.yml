@@ -23,8 +23,8 @@ services:
       start_period: 40s
 
   # Interfaccia web per esplorare il DB e scrivere query senza client locali.
-  # Apri http://localhost:8080 e accedi con:
-  #   Sistema: MySQL · Server: db (precompilato) · Utente: root · Password: rootpwd · Database: banca
+  # Apri http://localhost:8080 e accedi con l'utente di sola lettura `analyst`:
+  #   Sistema: MySQL · Server: db (precompilato) · Utente: analyst · Password: analyst · Database: banca
   adminer:
     image: adminer:4
     container_name: banca_adminer
