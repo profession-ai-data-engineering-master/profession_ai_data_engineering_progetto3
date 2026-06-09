@@ -1,0 +1,3 @@
+# SQLFluff non supporta DELIMITER / stored procedure (necessari per le
+# asserzioni con SIGNAL in tests/): la cartella è esclusa dal lint.
+tests/
