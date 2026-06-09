@@ -1,0 +1,27 @@
+[sqlfluff]
+dialect = mysql
+# LT05: le espressioni CASE della vista sono tenute una per riga (più leggibili
+#       che spezzate su più righe), quindi disattiviamo il limite di lunghezza.
+# AM04: i "SELECT *" sulla vista servono a misurare i tempi di esecuzione (tuning),
+#       sono intenzionali.
+# CP02: il nome della vista DATI_DENORMALIZZATI_BANCA è volutamente in maiuscolo
+#       (è il nome dell'oggetto, referenziato in README e docs): il lint non deve
+#       rinominarlo.
+exclude_rules = LT05, AM04, CP02
+max_line_length = 120
+
+[sqlfluff:indentation]
+indent_unit = space
+tab_space_size = 4
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.literals]
+capitalisation_policy = upper
