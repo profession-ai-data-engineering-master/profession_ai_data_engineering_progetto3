@@ -58,6 +58,38 @@ Gli indicatori saranno calcolati per ogni singolo cliente (riferiti a `id_client
 2. **Calcolo degli Indicatori**  
    Utilizzare operazioni di aggregazione (`SUM`, `COUNT`, …) per ottenere i totali necessari e popolare gli indicatori descritti sopra.
 
+## Come eseguire
+
+Prerequisito: **Docker** (con Docker Compose).
+
+L'ambiente è riproducibile in **un solo comando**. Lo script avvia MySQL (il dump
+del database viene scaricato automaticamente durante il build), ne attende lo stato
+*healthy* e carica la vista `DATI_DENORMALIZZATI_BANCA`:
+
+```bash
+# Linux / macOS
+./run.sh
+```
+
+```powershell
+# Windows
+./run.ps1
+```
+
+In alternativa, manualmente:
+
+```bash
+docker compose up -d --build        # avvia il DB (MySQL 8.0 su localhost:3306)
+docker compose exec -T db mysql -uroot -prootpwd < profession_ai_data_engineering_progetto3.sql
+docker compose down -v              # ferma e ripulisce
+```
+
+Connessione: `localhost:3306`, utente `root`, password `rootpwd`, schema `banca`.
+
+> Il dump contiene ~15.000 record: il container disabilita binlog e durabilità
+> (`--skip-log-bin`, `--innodb-flush-log-at-trx-commit=0`) per inizializzarsi in
+> pochi secondi — scelta adeguata a un database usa-e-getta per analisi/CI.
+
 ## Documentazione
 - [Diagramma ER](docs/er-diagram.md) — schema delle 5 tabelle sorgente e relazioni.
 - [Data dictionary](docs/data-dictionary.md) — le 27 feature della vista `DATI_DENORMALIZZATI_BANCA`: descrizione, tipo e regola di calcolo.
