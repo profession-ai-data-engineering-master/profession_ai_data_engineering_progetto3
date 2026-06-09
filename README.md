@@ -114,6 +114,24 @@ Da lì puoi interrogare la vista `DATI_DENORMALIZZATI_BANCA` o le tabelle sorgen
 filtrare ed esportare i risultati senza alcun client MySQL locale. L'utente `analyst` ha il
 solo privilegio `SELECT` sullo schema `banca`: può leggere tutto, ma non modificare nulla.
 
+### Tour guidato (consigliato)
+
+Nel menu di Adminer trovi alcune **viste `tour_*`** che raccontano il problema bancario in
+5 domande di business, ognuna a un click. Apri per prima **`tour_0_inizia_qui`** (è la mappa
+del percorso), poi segui i passi:
+
+| Vista | Domanda di business |
+|---|---|
+| `tour_1_clienti_dormienti` | Chi rischia di abbandonarci? (churn / riattivazione) |
+| `tour_2_clienti_saldo_negativo` | Quali clienti sono a rischio finanziario? |
+| `tour_3_clienti_piu_preziosi` | Quali sono i clienti di maggior valore? (up/cross-selling) |
+| `tour_4_distribuzione_conti` | Com'è composto il portafoglio conti? (segmentazione) |
+| `tour_5_squilibrio_entrate_uscite` | Ci sono comportamenti anomali? (rischio / frodi) |
+
+Tutte partono dalla vista di feature `DATI_DENORMALIZZATI_BANCA`, mostrando concretamente
+*a cosa serve*. Sono definite in [`sql/03_recruiter_tour.sql`](sql/03_recruiter_tour.sql) e
+vengono caricate automaticamente da `run.sh`/`run.ps1`.
+
 ### Demo di tuning (opzionale)
 
 Per riprodurre le misure di performance prima/dopo l'ottimizzazione dello schema:
@@ -146,6 +164,7 @@ docker compose exec -T db mysql -uroot -prootpwd banca < sql/02_tuning_demo.sql
 ```
 sql/01_create_view.sql                          la vista (il deliverable)
 sql/02_tuning_demo.sql                           demo di tuning, opzionale
+sql/03_recruiter_tour.sql                        tour guidato (viste tour_*) per Adminer
 docker/10_readonly_user.sql                      crea l'utente di sola lettura `analyst`
 tests/assertions.sql                            asserzioni di validazione
 docs/                                           diagramma ER e data dictionary
