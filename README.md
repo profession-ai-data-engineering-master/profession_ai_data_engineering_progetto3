@@ -116,9 +116,13 @@ solo privilegio `SELECT` sullo schema `banca`: può leggere tutto, ma non modifi
 
 ### Tour guidato (consigliato)
 
-Nel menu di Adminer trovi alcune **viste `tour_*`** che raccontano il problema bancario in
-5 domande di business, ognuna a un click. Apri per prima **`tour_0_inizia_qui`** (è la mappa
-del percorso), poi segui i passi:
+La vista di feature ha 27 colonne: ottime per un modello, ma poco parlanti per chi la apre
+per la prima volta. Il tour la rende leggibile traducendo i numeri in **cinque domande che
+una banca si pone davvero** — e mostra il punto chiave del progetto: churn, rischio, valore,
+segmentazione e anomalie nascono *tutti* da quell'unico dataset.
+
+Nel menu di Adminer trovi le **viste `tour_*`**, una per domanda. Apri per prima
+**`tour_0_inizia_qui`** (è la mappa del percorso), poi segui i passi:
 
 | Vista | Domanda di business |
 |---|---|
