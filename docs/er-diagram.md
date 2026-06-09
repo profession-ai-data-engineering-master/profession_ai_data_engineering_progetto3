@@ -53,8 +53,8 @@ Il dump di partenza è **privo di vincoli**: nessuna `PRIMARY KEY` né `FOREIGN 
 dichiarata. Le chiavi indicate qui (PK/FK) sono quindi **logiche**, desunte dalla
 semantica dei dati e dai `JOIN` della vista.
 
-I vincoli vengono aggiunti esplicitamente nella sezione di *tuning* dello script
-[`../profession_ai_data_engineering_progetto3.sql`](../profession_ai_data_engineering_progetto3.sql)
+I vincoli vengono aggiunti esplicitamente nello script di *tuning*
+[`../sql/02_tuning_demo.sql`](../sql/02_tuning_demo.sql)
 (PK, FK e indici), dove si dimostra il loro impatto sulle performance della query
 (da ~1,55 s a ~120 ms), per poi ripristinare lo schema originale.
 

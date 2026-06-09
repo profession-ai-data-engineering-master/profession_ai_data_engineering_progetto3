@@ -21,3 +21,17 @@ services:
       timeout: 5s
       retries: 30
       start_period: 40s
+
+  # Interfaccia web per esplorare il DB e scrivere query senza client locali.
+  # Apri http://localhost:8080 e accedi con:
+  #   Sistema: MySQL · Server: db (precompilato) · Utente: root · Password: rootpwd · Database: banca
+  adminer:
+    image: adminer:4
+    container_name: banca_adminer
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "8080:8080"

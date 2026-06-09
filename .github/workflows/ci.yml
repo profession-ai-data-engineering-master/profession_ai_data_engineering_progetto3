@@ -31,12 +31,12 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Avvia MySQL (build immagine + attesa healthcheck)
-        run: docker compose up -d --build --wait --wait-timeout 180
+        run: docker compose up -d --build --wait --wait-timeout 180 db
 
       - name: Crea la vista DATI_DENORMALIZZATI_BANCA
         run: |
           docker compose exec -T db mysql -uroot -prootpwd \
-            < profession_ai_data_engineering_progetto3.sql > /dev/null
+            < sql/01_create_view.sql > /dev/null
 
       - name: Esegui le asserzioni di validazione
         run: |
