@@ -1,3 +1,8 @@
 # SQLFluff non supporta DELIMITER / stored procedure (necessari per le
 # asserzioni con SIGNAL in tests/): la cartella è esclusa dal lint.
 tests/
+
+# La sintassi MySQL per i nomi account ('analyst'@'%') usa stringhe, ma SQLFluff
+# le legge come identificatori quotati con caratteri speciali (RF05/RF06):
+# falsi positivi su uno script di sola gestione utenti. Cartella esclusa dal lint.
+docker/
