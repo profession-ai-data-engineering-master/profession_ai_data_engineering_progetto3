@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Lint SQL (SQLFluff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installa SQLFluff
+        run: pip install sqlfluff==4.2.2
+
+      - name: Lint
+        run: sqlfluff lint .
+
+  database:
+    name: DB + vista + asserzioni
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Avvia MySQL (build immagine + attesa healthcheck)
+        run: docker compose up -d --build --wait --wait-timeout 180
+
+      - name: Crea la vista DATI_DENORMALIZZATI_BANCA
+        run: |
+          docker compose exec -T db mysql -uroot -prootpwd \
+            < profession_ai_data_engineering_progetto3.sql > /dev/null
+
+      - name: Esegui le asserzioni di validazione
+        run: |
+          docker compose exec -T db mysql -uroot -prootpwd banca \
+            < tests/assertions.sql
+
+      - name: Teardown
+        if: always()
+        run: docker compose down -v
